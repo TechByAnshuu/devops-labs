@@ -1,0 +1,41 @@
+version: "3.8"
+
+services:
+
+  client:
+    image: nginx:latest
+    ports:
+      - "8002:80"
+    networks:
+      - appnet
+
+  api:
+    build: ./api
+    ports:
+      - "5000:5000"
+    depends_on:
+      - database
+      - cache
+    networks:
+      - appnet
+
+  cache:
+    image: redis:latest
+    networks:
+      - appnet
+
+  database:
+    image: mysql:latest
+    environment:
+      MYSQL_ROOT_PASSWORD: root123
+      MYSQL_DATABASE: appdb
+    volumes:
+      - db_data:/var/lib/mysql
+    networks:
+      - appnet
+
+volumes:
+  db_data:
+
+networks:
+  appnet:

@@ -1,0 +1,121 @@
+🔹 STEP 2: Create Maven Web Application
+Create project:
+mvn archetype:generate -DgroupId=org.webdemo -DartifactId=webappdemo -DarchetypeArtifactId=maven-archetype-webapp -DinteractiveMode=false
+Go to project folder:
+cd webappdemo
+🔹 STEP 3: Configure pom.xml (IMPORTANT)
+
+Open pom.xml and update:
+
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+
+    <modelVersion>4.0.0</modelVersion>
+
+    <groupId>org.webdemo</groupId>
+    <artifactId>webappdemo</artifactId>
+    <version>1.0</version>
+    <packaging>war</packaging>
+
+    <dependencies>
+        <!-- Servlet API -->
+        <dependency>
+            <groupId>javax.servlet</groupId>
+            <artifactId>javax.servlet-api</artifactId>
+            <version>4.0.1</version>
+            <scope>provided</scope>
+        </dependency>
+    </dependencies>
+
+</project>
+🔹 STEP 4: Create Simple Web Page
+
+Go to:
+
+src/main/webapp/index.jsp
+
+Replace content with:
+
+<%@ page language="java" %>
+<html>
+<head>
+    <title>Maven Web App</title>
+</head>
+<body>
+    <h1>Welcome to Maven Web Application</h1>
+</body>
+</html>
+
+step for Build
+mvn clean package
+🔥 STEP 3: VERIFY WAR FILE
+
+Run:
+
+dir target
+
+👉 You MUST see:
+
+webappdemo.war
+❗ IF NOT FOUND
+
+Then build failed → re-run:
+
+mvn clean install
+🔥 STEP 4: COPY WAR TO TOMCAT (CORRECT PATH)
+
+Your Tomcat is in C drive:
+
+C:\apache-tomcat-10.1.49
+
+So correct command is:
+
+copy target\webappdemo.war C:\apache-tomcat-10.1.49\webapps\
+🔥 STEP 5: START TOMCAT
+cd C:\apache-tomcat-10.1.49\bin
+startup.bat
+🔥 STEP 6: OPEN IN BROWSER
+
+Since you changed port to 8087, open:
+
+http://localhost:8087/webappdemo
+🎯 FINAL WORKING COMMAND FLOW
+cd C:\New folder\DEVOPS\webappdemo
+
+mvn clean package
+
+dir target
+
+copy target\webappdemo.war C:\apache-tomcat-10.1.49\webapps\
+
+cd C:\apache-tomcat-10.1.49\bin
+
+startup.bat
+🧠 WRITE-UP FOR PRACTICAL FILE
+
+**Aim:**
+To create and deploy a Maven-based Java web application on Apache Tomcat.
+
+**Procedure:**
+
+1. Navigate to project directory:
+   C:\New folder\DEVOPS\webappdemo
+
+2. Build the Maven project using:
+   mvn clean package
+
+3. Verify WAR file is generated in:
+   target/webappdemo.war
+
+4. Copy WAR file to Tomcat webapps directory:
+   C:\apache-tomcat-10.1.49\webapps
+
+5. Start Tomcat server using:
+   startup.bat
+
+6. Access application in browser:
+   http://localhost:8087/webappdemo
+
+**Result:**
+The Maven web application was successfully deployed and executed on Apache Tomcat.

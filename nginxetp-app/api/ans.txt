@@ -1,0 +1,159 @@
+Q4: Docker Compose – Multi-Container Application Deployment
+🎯 Objective
+
+To create and deploy a multi-container application using Docker Compose with 4 services:
+
+Client (Nginx)
+API (Flask application built using Dockerfile)
+Cache (Redis)
+Database (MySQL)
+
+Also configure:
+
+Custom network (appnet)
+Persistent volume (db_data)
+Service dependency using depends_on
+🧠 Theory (Write in file)
+
+Docker Compose is a tool used to define and run multi-container Docker applications using a single YAML file. It simplifies the management of multiple services by allowing configuration of containers, networks, and volumes in one place.
+
+⚙️ Tools Required
+Docker Desktop
+VS Code
+PowerShell
+Docker Compose
+📁 Step 1: Create Project Directory
+mkdir docker-compose-app
+cd docker-compose-app
+📁 Step 2: Create API Folder and Files
+mkdir api
+New-Item api\app.py -ItemType File
+New-Item api\Dockerfile -ItemType File
+New-Item docker-compose.yml -ItemType File
+🐍 Step 3: Create Flask API (app.py)
+
+📄 api/app.py
+
+from flask import Flask
+app = Flask(__name__)
+
+@app.route("/")
+def home():
+    return "API Service Running on Docker Compose"
+
+if __name__ == "__main__":
+    app.run(host="0.0.0.0", port=5000)
+🐳 Step 4: Create Dockerfile for API
+
+📄 api/Dockerfile
+
+FROM python:3.9-slim
+
+WORKDIR /app
+
+COPY app.py .
+
+RUN pip install --no-cache-dir flask
+
+EXPOSE 5000
+
+CMD ["python", "app.py"]
+⚙️ Step 5: Create docker-compose.yml
+
+📄 docker-compose.yml
+
+version: "3.8"
+
+services:
+
+  client:
+    image: nginx:latest
+    ports:
+      - "8002:80"
+    networks:
+      - appnet
+
+  api:
+    build: ./api
+    ports:
+      - "5000:5000"
+    depends_on:
+      - database
+      - cache
+    networks:
+      - appnet
+
+  cache:
+    image: redis:latest
+    networks:
+      - appnet
+
+  database:
+    image: mysql:latest
+    environment:
+      MYSQL_ROOT_PASSWORD: root123
+      MYSQL_DATABASE: appdb
+    volumes:
+      - db_data:/var/lib/mysql
+    networks:
+      - appnet
+
+volumes:
+  db_data:
+
+networks:
+  appnet:
+🚀 Step 6: Build and Run Containers
+docker-compose up -d --build
+
+👉 If Compose V2:
+
+docker compose up -d --build
+📊 Step 7: Check Running Containers
+docker ps
+🌐 Step 8: Access Application
+Client (Nginx):
+http://localhost:8002
+API Service:
+http://localhost:5000
+🔍 Step 9: Check Network
+docker network ls
+docker network inspect docker-compose-app_appnet
+💾 Step 10: Check Volume
+docker volume ls
+docker volume inspect docker-compose-app_db_data
+🛑 Step 11: Stop Containers
+docker-compose down
+🔁 Important Concepts (Write in Viva)
+🏗️ build
+Used to build image from Dockerfile
+Example:
+build: ./api
+📦 image
+Uses prebuilt image from Docker Hub
+Example:
+image: nginx:latest
+🧠 Conclusion (Write in WTP)
+
+In this practical, we successfully created a multi-container application using Docker Compose. The setup included a Flask-based API service, Nginx client, Redis cache, and MySQL database. We also configured a custom network and persistent volume to ensure proper communication and data storage between containers.
+
+🎯 Viva Questions (Optional Add)
+
+Q1. What is Docker Compose?
+✔ Tool to run multi-container applications using YAML file.
+
+Q2. Why use depends_on?
+✔ To control startup order of services.
+
+Q3. What is a volume?
+✔ Persistent storage for containers.
+
+Q4. Difference between build and image?
+✔ build creates image from Dockerfile, image uses prebuilt image.
+
+🚀 Final Note
+
+Since you already fixed DNS:
+✔ Your build should now work
+✔ Flask installation will succeed
+✔ API container will run properly

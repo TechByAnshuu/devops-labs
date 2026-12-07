@@ -1,0 +1,265 @@
+# Experiment No: 03
+
+# Aim
+
+To create and deploy a multi-container application using Docker Compose by configuring WordPress as a web application and MySQL as a database service with persistent storage.
+
+---
+
+# Software Required
+
+1. Docker Desktop
+2. Docker Compose
+3. VS Code
+4. PowerShell / Terminal
+
+---
+
+# Theory
+
+Docker Compose is a tool used to define and run multi-container Docker applications using a single YAML file called `docker-compose.yml`. It allows us to configure multiple services such as web applications, databases, networks, and volumes in a structured format.
+
+In this experiment, we deploy a WordPress application as the frontend service and MySQL as the backend database service. Docker Compose automatically handles networking between containers and ensures service dependencies using `depends_on`.
+
+Persistent storage is achieved using Docker volumes so that database data is not lost even if containers are stopped or removed.
+
+---
+
+# Docker Compose File Used
+
+```yaml id="c2d8k1"
+version: '3.9'
+
+services:
+
+  database:
+    image: mysql:latest
+    container_name: mysql_db
+
+    environment:
+      MYSQL_ROOT_PASSWORD: root123
+      MYSQL_DATABASE: wordpressdb
+      MYSQL_USER: wpuser
+      MYSQL_PASSWORD: wp123
+
+    volumes:
+      - db_data:/var/lib/mysql
+
+    networks:
+      - wordpressnet
+
+  webapp:
+    image: wordpress:latest
+    container_name: wordpress_app
+
+    ports:
+      - "8000:80"
+
+    environment:
+      WORDPRESS_DB_HOST: database:3306
+      WORDPRESS_DB_USER: wpuser
+      WORDPRESS_DB_PASSWORD: wp123
+      WORDPRESS_DB_NAME: wordpressdb
+
+    depends_on:
+      - database
+
+    networks:
+      - wordpressnet
+
+volumes:
+  db_data:
+
+networks:
+  wordpressnet:
+```
+
+---
+
+# Procedure
+
+1. Created a project directory for Docker Compose setup.
+2. Created a `docker-compose.yml` file.
+3. Defined two services: WordPress (webapp) and MySQL (database).
+4. Configured environment variables for database authentication.
+5. Created a custom network for inter-container communication.
+6. Added a Docker volume for persistent database storage.
+7. Used `depends_on` to ensure database starts before WordPress.
+8. Started containers using `docker-compose up -d`.
+9. Verified running containers using `docker ps`.
+10. Accessed WordPress application via browser on port 8000.
+
+---
+
+# Commands Used
+
+```powershell id="d9k2lm"
+mkdir wordpress-docker-compose
+cd wordpress-docker-compose
+New-Item docker-compose.yml -ItemType File
+docker-compose up -d
+docker ps
+docker volume ls
+docker network ls
+docker-compose down
+```
+
+---
+
+# Output
+
+1. WordPress container started successfully on port 8000.
+2. MySQL database container started and connected successfully.
+3. Both containers communicated using a custom Docker network.
+4. Persistent volume ensured database data storage.
+5. WordPress setup page was accessible via browser.
+
+---
+
+# Result
+
+Thus, a multi-container application using WordPress and MySQL was successfully deployed using Docker Compose with proper networking and persistent storage.
+
+
+
+mkdir wordpress-docker-compose
+cd wordpress-docker-compose
+Step 2: Create docker-compose.yml File
+New-Item docker-compose.yml -ItemType File
+Step 3: Open docker-compose.yml
+code docker-compose.yml
+Step 4: Write Docker Compose Configuration
+
+Paste this code:
+
+version: '3.9'
+
+services:
+
+  database:
+    image: mysql:latest
+    container_name: mysql_db
+
+    environment:
+      MYSQL_ROOT_PASSWORD: root123
+      MYSQL_DATABASE: wordpressdb
+      MYSQL_USER: wpuser
+      MYSQL_PASSWORD: wp123
+
+    volumes:
+      - db_data:/var/lib/mysql
+
+    networks:
+      - wordpressnet
+
+  webapp:
+    image: wordpress:latest
+    container_name: wordpress_app
+
+    ports:
+      - "8000:80"
+
+    environment:
+      WORDPRESS_DB_HOST: database:3306
+      WORDPRESS_DB_USER: wpuser
+      WORDPRESS_DB_PASSWORD: wp123
+      WORDPRESS_DB_NAME: wordpressdb
+
+    depends_on:
+      - database
+
+    networks:
+      - wordpressnet
+
+volumes:
+  db_data:
+
+networks:
+  wordpressnet:
+
+Save file.
+
+Step 5: Verify Docker Compose File
+docker-compose config
+
+OR
+
+docker compose config
+Step 6: Start Containers
+docker-compose up -d
+
+OR
+
+docker compose up -d
+Step 7: Verify Running Containers
+docker ps
+
+Expected Containers:
+
+Container	Image
+wordpress_app	wordpress
+mysql_db	mysql
+Step 8: Verify Docker Network
+docker network ls
+Step 9: Verify Docker Volume
+docker volume ls
+
+You should see:
+
+db_data
+Step 10: Open WordPress in Browser
+
+Open:
+
+http://localhost:8000
+
+You will see WordPress setup page.
+
+Step 11: Stop Containers
+docker-compose down
+
+OR
+
+docker compose down
+Step 12: Start Again
+docker-compose up -d
+
+Database data will persist because of Docker Volume.
+
+Important Viva Questions
+1. What is Docker Compose?
+
+Docker Compose is a tool used to define and manage multi-container Docker applications.
+
+2. What is docker-compose.yml?
+
+A YAML file used to configure services, networks, and volumes.
+
+3. What is depends_on?
+depends_on:
+  - database
+
+It ensures webapp starts after database container.
+
+4. What is Volume?
+
+Volume is used for persistent data storage.
+
+5. What is Network in Docker Compose?
+
+A custom network enables communication between containers.
+
+6. Why Port Mapping is Used?
+ports:
+  - "8000:80"
+
+Maps host port 8000 to container port 80.
+
+7. Difference Between Image and Container
+Image	Container
+Template	Running instance
+Read-only	Executable
+8. Command to Start Compose Services
+docker-compose up -d
+9. Command to Stop Compose Services
+docker-compose down
